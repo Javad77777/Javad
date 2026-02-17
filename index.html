@@ -3,66 +3,195 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>هوش مصنوعی آزاد | بدون تحریم</title>
+    <title>AI Parpin | هوش مصنوعی پیشرفته</title>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <style>
-        :root { --bg: #0f172a; --chat: #1e293b; --accent: #10b981; --text: #f1f5f9; }
-        body { font-family: Tahoma, sans-serif; background: var(--bg); color: var(--text); margin: 0; display: flex; flex-direction: column; height: 100vh; }
-        header { background: var(--chat); padding: 15px; text-align: center; border-bottom: 2px solid var(--accent); font-weight: bold; }
-        #chat { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 15px; }
-        .msg { max-width: 85%; padding: 12px 18px; border-radius: 18px; line-height: 1.6; font-size: 15px; }
-        .user { align-self: flex-end; background: #2563eb; border-bottom-right-radius: 4px; }
-        .ai { align-self: flex-start; background: var(--chat); border: 1px solid #334155; border-bottom-left-radius: 4px; }
-        .input-area { padding: 20px; background: var(--chat); display: flex; gap: 10px; }
-        input { flex: 1; background: var(--bg); border: 1px solid #334155; color: white; padding: 12px; border-radius: 12px; outline: none; }
-        button { background: var(--accent); color: #0f172a; border: none; padding: 0 25px; border-radius: 12px; font-weight: bold; cursor: pointer; }
-        .loading { font-size: 12px; color: #94a3b8; margin-top: 5px; }
+        :root {
+            --primary: #00f2fe;
+            --secondary: #4facfe;
+            --bg: #030712;
+            --panel: rgba(30, 41, 59, 0.7);
+            --text: #f8fafc;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            background: radial-gradient(circle at top, #1e293b, #030712);
+            color: var(--text);
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* لوگوی زنده */
+        .logo-container {
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            background: var(--panel);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .live-logo {
+            width: 30px;
+            height: 30px;
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+            box-shadow: 0 0 15px var(--primary);
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(0, 242, 254, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(0, 242, 254, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(0, 242, 254, 0); }
+        }
+
+        #chat-box {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .msg {
+            max-width: 85%;
+            padding: 15px;
+            border-radius: 20px;
+            font-size: 15px;
+            line-height: 1.7;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .user {
+            align-self: flex-end;
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            color: white;
+            border-bottom-right-radius: 2px;
+        }
+
+        .ai {
+            align-self: flex-start;
+            background: var(--panel);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-bottom-left-radius: 2px;
+        }
+
+        /* استایل لیست‌ها و کدهای داخل متن */
+        .ai p { margin: 0 0 10px 0; }
+        .ai ul, .ai ol { padding-right: 20px; }
+        .ai code { background: #000; padding: 2px 5px; border-radius: 4px; color: #ff79c6; }
+
+        .input-area {
+            padding: 20px;
+            background: var(--panel);
+            backdrop-filter: blur(15px);
+            display: flex;
+            gap: 12px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+
+        input {
+            flex: 1;
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid #334155;
+            color: white;
+            padding: 14px;
+            border-radius: 15px;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        input:focus { border-color: var(--primary); }
+
+        button {
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            color: #030712;
+            border: none;
+            padding: 0 25px;
+            border-radius: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(79, 172, 254, 0.4);
+        }
+
+        button:disabled { opacity: 0.5; cursor: not-allowed; }
     </style>
 </head>
 <body>
 
-    <header>هوش مصنوعی جاوید (نسخه آزاد و بدون کلید)</header>
+    <div class="logo-container">
+        <div class="live-logo" id="status-icon"></div>
+        <div style="font-size: 1.2rem; letter-spacing: 1px;">AI <span style="color: var(--primary);">PARPIN</span></div>
+    </div>
 
-    <div id="chat">
-        <div class="msg ai">سلام جاوید! این نسخه دیگه ارور Quota و API Key نمیده. هر سوالی داری بپرس.</div>
+    <div id="chat-box">
+        <div class="msg ai">سلام! من <b>AI Parpin</b> هستم. چطور می‌تونم کمکت کنم؟</div>
     </div>
 
     <div class="input-area">
-        <input type="text" id="userInput" placeholder="سوالت رو اینجا بنویس...">
-        <button onclick="askAI()">ارسال</button>
+        <input type="text" id="userInput" placeholder="سوال خود را اینجا بپرسید...">
+        <button id="sendBtn" onclick="ask()">ارسال</button>
     </div>
 
     <script>
-        async function askAI() {
+        // متغیر برای ذخیره تاریخچه چت (حافظه)
+        let chatHistory = "";
+
+        async function ask() {
             const input = document.getElementById('userInput');
-            const chat = document.getElementById('chat');
+            const chat = document.getElementById('chat-box');
+            const btn = document.getElementById('sendBtn');
+            const icon = document.getElementById('status-icon');
             const text = input.value.trim();
-            if(!text) return;
+
+            if (!text) return;
 
             // نمایش پیام کاربر
             chat.innerHTML += `<div class="msg user">${text}</div>`;
             input.value = "";
-            
-            // نمایش لودینگ
-            const aiMsg = document.createElement('div');
-            aiMsg.className = "msg ai";
-            aiMsg.innerText = "در حال پردازش پاسخ...";
-            chat.appendChild(aiMsg);
+            btn.disabled = true;
+            icon.style.animation = "pulse 0.5s infinite alternate";
+
+            // ایجاد باکس پاسخ هوش مصنوعی
+            const aiDiv = document.createElement('div');
+            aiDiv.className = "msg ai";
+            aiDiv.innerHTML = "<i>AI Parpin در حال بررسی...</i>";
+            chat.appendChild(aiDiv);
             chat.scrollTop = chat.scrollHeight;
 
+            // بروزرسانی تاریخچه برای دقت بیشتر
+            chatHistory += `\nUser: ${text}\nAI:`;
+
             try {
-                // استفاده از pollinations برای دور زدن تحریم گوگل و بی نیازی به API KEY
-                const response = await fetch(`https://text.pollinations.ai/${encodeURIComponent(text)}?model=openai`);
+                // استفاده از مدل Pollinations با پارامترهای بهینه برای چت
+                const response = await fetch(`https://text.pollinations.ai/${encodeURIComponent(chatHistory)}?model=openai&system=You are AI Parpin, a helpful Persian assistant. Answer precisely and keep it clean.`);
                 const result = await response.text();
                 
-                aiMsg.innerText = result;
+                // تبدیل مارک‌داون (ستاره‌ها) به HTML زیبا
+                aiDiv.innerHTML = marked.parse(result);
+                chatHistory += ` ${result}`; // ذخیره پاسخ در حافظه
+
             } catch (error) {
-                aiMsg.innerText = "خطا در اتصال! فیلترشکن رو روشن کن و دوباره امتحان کن.";
+                aiDiv.innerHTML = "❌ خطا در اتصال! لطفاً فیلترشکن خود را بررسی کنید.";
+            } finally {
+                btn.disabled = false;
+                icon.style.animation = "pulse 2s infinite";
+                chat.scrollTop = chat.scrollHeight;
             }
-            chat.scrollTop = chat.scrollHeight;
         }
 
         document.getElementById('userInput').addEventListener('keypress', (e) => {
-            if (e.key === 'Enter') askAI();
+            if (e.key === 'Enter') ask();
         });
     </script>
 </body>
